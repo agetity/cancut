@@ -78,6 +78,9 @@ pub struct Settings {
     pub moving_cards: bool,
     /// Pratinjau memakai salinan ringan 540p; mati = salinan lebih tajam.
     pub proxy: bool,
+    /// Alamat relay Muse Bridge; kosong = Bridge belum dikonfigurasi.
+    #[serde(default)]
+    pub bridge_relay_url: String,
 }
 impl Default for Settings {
     fn default() -> Self {
@@ -97,6 +100,7 @@ impl Default for Settings {
             list_view: false,
             moving_cards: true,
             proxy: true,
+            bridge_relay_url: String::new(),
         }
     }
 }

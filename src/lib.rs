@@ -3,6 +3,7 @@ pub mod akun;
 pub mod analysis;
 pub mod audio;
 pub mod awan;
+pub mod bridge;
 pub mod catatan;
 pub mod commands;
 pub mod compositor;
