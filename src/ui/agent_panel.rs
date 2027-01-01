@@ -165,6 +165,7 @@ impl App {
         }
         egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             ui.set_max_width(ui.available_width() - 6.0);
+            self.bridge_section(ui);
             let ok = self.ready(&cl);
             if ok && !self.agent_ui.edit_connection {
                 ui.horizontal(|ui| {

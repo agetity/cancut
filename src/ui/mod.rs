@@ -1,6 +1,7 @@
 //! Tampilan CanCut.
 mod agent_panel;
 mod awal;
+mod bridge_panel;
 mod cards;
 mod cloud;
 mod dialogs;
@@ -204,6 +205,8 @@ pub struct App {
     pub(crate) toast: Option<Toast>,
     pub agent: Arc<Agent>,
     pub(crate) agent_ui: agent_panel::AgentUi,
+    pub bridge: Arc<crate::bridge::Bridge>,
+    pub(crate) bridge_ui: bridge_panel::BridgeUi,
     pub export: dialogs::ExportUi,
     pub(crate) show_settings: bool,
     pub(crate) show_licenses: bool,
@@ -273,6 +276,8 @@ impl App {
             agent: Agent::new(editor.clone(), lib.clone()),
             entries: store.list(),
             agent_ui: agent_panel::AgentUi::new(&settings),
+            bridge: crate::bridge::Bridge::new(editor.clone(), lib.clone()),
+            bridge_ui: bridge_panel::BridgeUi::default(),
             export: Default::default(),
             store,
             settings,
