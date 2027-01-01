@@ -1,0 +1,17 @@
+name = "cancut-muse-bridge-relay"
+main = "src/index.js"
+compatibility_date = "2025-04-01"
+workers_dev = true
+
+# One SQLite-backed Durable Object (free-plan eligible) holds all relay
+# state: pairings, sessions, queues, audit, rate-limit counters.
+[[durable_objects.bindings]]
+name = "RELAY"
+class_name = "RelayMailbox"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RelayMailbox"]
+
+[observability]
+enabled = true
