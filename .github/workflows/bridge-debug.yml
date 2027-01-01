@@ -1,0 +1,67 @@
+# APK uji Muse Bridge: debug-signed, tanpa secret rilis, hanya branch prototype.
+# Tanda tangan debug dibuat sekali pakai di runner dan tidak disimpan; APK ini
+# tidak bisa memperbarui CanCut resmi (signer beda) dan memang hanya untuk uji.
+name: Muse Bridge debug APK
+on:
+  push:
+    branches: [feat/muse-bridge-prototype]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bridge-debug
+  cancel-in-progress: true
+env:
+  RUSTUP_TOOLCHAIN: 1.101.0
+  GH_TOKEN: ${{ github.token }}
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  android-debug:
+    name: Uji Bridge + APK debug
+    runs-on: windows-2025
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target/debug
+            target/hp/aarch64-linux-android
+          key: bridge-debug-${{ hashFiles('Cargo.lock') }}
+          restore-keys: bridge-debug-
+      - name: Bahan vendor dari repo asal (sidik diperiksa bahan.py)
+        run: |
+          BAHAN=$(python -c 'import json; print(json.load(open("alat/bahan.json"))["tag"])')
+          gh release download "$BAHAN" --repo thumanggors/cancut -p cancut-bahan.zip -D target
+          python alat/bahan.py buka target/cancut-bahan.zip
+          python alat/versi.py pasang "0.6.$GITHUB_RUN_NUMBER" "https://github.com/agetity/cancut"
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - name: Unit test Bridge
+        run: cargo test --lib bridge
+      - name: Alat Android
+        run: |
+          rustup target add aarch64-linux-android
+          S="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat"
+          yes | "$S" --licenses > /dev/null || true
+          "$S" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" > /dev/null
+          echo "CANCUT_SDK=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "CANCUT_JDK=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+      - name: Kunci debug sekali pakai
+        run: |
+          mkdir -p rahasia
+          printf '%s' "android" > rahasia/android-sandi.txt
+          "$JAVA_HOME_17_X64/bin/keytool.exe" -genkeypair -keystore rahasia/android.p12 -storetype PKCS12 \
+            -storepass android -keypass android -alias cancut-debug \
+            -keyalg RSA -keysize 3072 -validity 365 -dname "CN=CanCut Bridge Debug"
+      - name: Buat APK debug
+        run: python android/buat.py --tanpa-daftar
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cancut-bridge-debug-apk
+          path: dist/CanCut-*.apk
+          compression-level: 0
+          if-no-files-found: error
